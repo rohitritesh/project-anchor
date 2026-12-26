@@ -1,0 +1,35 @@
+# ─────────────────────────────────────────────────────────────
+# Jetson Orin Nano Override
+#
+# Use this on the Jetson:
+#   docker compose -f docker-compose.yml -f docker-compose.jetson.yml up --build -d
+#
+# Key differences from the default:
+#   - Enables NVIDIA runtime for Jetson GPU access
+#   - Uses a smaller quantised model (q5_K_M) to fit in 8GB shared RAM
+#   - Limits backend memory to leave room for the LLM and OS
+#   - Reduces GDELT update frequency to every 60 minutes
+# ─────────────────────────────────────────────────────────────
+
+services:
+
+  ollama:
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  backend:
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+      - DATABASE_PATH=/app/data/anchor.db
+      - ANCHOR_MODEL=anchor-phi4
+      - GDELT_UPDATE_INTERVAL=60
+      - FRONTEND_URL=http://localhost
+    mem_limit: 1g

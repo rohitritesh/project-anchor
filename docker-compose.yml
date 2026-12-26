@@ -1,0 +1,66 @@
+# ─────────────────────────────────────────────────────────────
+# Project Anchor - Docker Compose
+#
+# Three services:
+#   1. ollama   - Local LLM server (auto-pulls and configures model)
+#   2. backend  - FastAPI (Python) with pre-loaded database
+#   3. frontend - React app served by nginx
+#
+# Usage:
+#   docker compose up --build -d     # Build and start (first run pulls model ~5-15min)
+#   docker compose down              # Stop all
+#   docker compose logs -f ollama    # Watch model download progress
+#
+# First run: Ollama will automatically pull the model and create
+# the optimised anchor-phi4 variant. This takes 5-15 minutes.
+# Subsequent starts are instant.
+# ─────────────────────────────────────────────────────────────
+
+services:
+
+  # ── Ollama LLM Server ──────────────────────────────────────
+  ollama:
+    image: ollama/ollama:latest
+    container_name: anchor-ollama
+    ports:
+      - "${OLLAMA_PORT:-11434}:11434"
+    volumes:
+      # Persist downloaded models between container restarts
+      - ollama_data:/root/.ollama
+      # Mount the entrypoint script
+      - ./ollama-entrypoint.sh:/ollama-entrypoint.sh
+    entrypoint: ["/bin/bash", "/ollama-entrypoint.sh"]
+    restart: unless-stopped
+
+  # ── FastAPI Backend ────────────────────────────────────────
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: anchor-backend
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+      - DATABASE_PATH=/app/data/anchor.db
+      - ANCHOR_MODEL=anchor-phi4
+      - GDELT_UPDATE_INTERVAL=15
+      - FRONTEND_URL=http://localhost
+    depends_on:
+      - ollama
+    restart: unless-stopped
+
+  # ── React Frontend (nginx) ────────────────────────────────
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: anchor-frontend
+    ports:
+      - "${FRONTEND_PORT:-80}:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  ollama_data:

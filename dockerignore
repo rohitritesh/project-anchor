@@ -1,0 +1,31 @@
+# Dependencies (rebuilt in container)
+frontend/node_modules
+backend/__pycache__
+backend/**/__pycache__
+
+# Local logs (not needed in image)
+data/anchor.log
+
+# Git
+.git
+.gitignore
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment files (secrets stay local)
+.env
+
+# Build artifacts
+frontend/dist
+
+# Docker files themselves
+docker-compose*.yml
+Dockerfile.*

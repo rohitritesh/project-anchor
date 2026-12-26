@@ -1,0 +1,49 @@
+# Environment and secrets
+.env
+*.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+project/
+venv/
+.venv/
+
+# Node / React
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Data files (generated at runtime)
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+data/gdelt_cache/*.csv
+data/gdelt_cache/*.tsv
+data/gdelt_cache/*.zip
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Docker logs
+*.log
+
+# Benchmark result CSVs
+benchmarks/results/*.csv
+
+# Model files (too large for Git)
+*.gguf
+*.bin
+*.safetensors
+*.db

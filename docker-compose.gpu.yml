@@ -1,0 +1,19 @@
+# ─────────────────────────────────────────────────────────────
+# GPU Override for NVIDIA users
+#
+# Use this if you have an NVIDIA GPU for faster LLM responses:
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up --build -d
+#
+# Requires nvidia-container-toolkit to be installed.
+# ─────────────────────────────────────────────────────────────
+
+services:
+
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

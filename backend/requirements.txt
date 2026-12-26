@@ -1,0 +1,29 @@
+# ─────────────────────────────────────────────────────────────
+# Anchor Backend - Python Dependencies
+# ─────────────────────────────────────────────────────────────
+
+# Web framework
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+
+# Data models (included with FastAPI but pinned for safety)
+pydantic==2.10.4
+
+# HTTP requests (GDELT data fetching + Ollama client)
+requests==2.32.3
+httpx==0.28.1
+
+# Data processing
+pandas==2.2.3
+
+# Scheduling (live GDELT 15-min updates)
+apscheduler==3.10.4
+
+# System monitoring (CPU/RAM/Disk in Settings)
+psutil==6.1.1
+
+# Environment variables (.env file loading)
+python-dotenv==1.0.1
+
+# CORS middleware (part of starlette, included with FastAPI)
+# SQLite (built into Python standard library)

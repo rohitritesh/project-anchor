@@ -1,0 +1,37 @@
+# ─────────────────────────────────────────────────────────────
+# Anchor Backend Dockerfile
+# FastAPI + SQLite + GDELT ingestion pipeline
+# ─────────────────────────────────────────────────────────────
+
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy and install Python dependencies
+COPY backend/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy the backend source code
+COPY backend/ .
+
+# Create data directory
+RUN mkdir -p /app/data
+
+# Bundle the pre-built database (saves users from backfilling)
+COPY data/anchor.db /app/data/anchor.db
+
+# Bundle the actor config
+COPY data/actor_config.json /app/data/actor_config.json
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
+    CMD curl -f http://localhost:8000/api/health || exit 1
+
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
